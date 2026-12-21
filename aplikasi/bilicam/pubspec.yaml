@@ -36,6 +36,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   camera: ^0.12.2
   image: ^4.13.1
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
   flutter_test:
@@ -58,6 +59,8 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+  assets:
+    - assets/model/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

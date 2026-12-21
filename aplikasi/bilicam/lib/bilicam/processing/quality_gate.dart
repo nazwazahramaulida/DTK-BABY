@@ -170,7 +170,9 @@ QualityReport _evaluate(_EvalArgs args) {
   final gA = _gradient(_downscale2(amb.luma));
   final gB = _gradient(_downscale2(tor.luma));
   final shift = _bestShift(gA, gB, t.roiFraction, 6);
-  final shiftMag = math.sqrt((shift.dx * shift.dx + shift.dy * shift.dy).toDouble());
+  final shiftMag = math.sqrt(
+    (shift.dx * shift.dx + shift.dy * shift.dy).toDouble(),
+  );
   final shiftFraction = shiftMag / gA.w;
 
   final issues = <QualityIssue>[];
@@ -195,13 +197,17 @@ QualityReport _evaluate(_EvalArgs args) {
 }
 
 _Decoded _decode(Uint8List bytes, int width) {
-  final decoded = img.decodeImage(bytes);
-  if (decoded == null) {
+  final raw = img.decodeImage(bytes);
+  if (raw == null) {
     throw const FormatException('Foto tidak bisa dibaca.');
   }
+  final decoded = img.bakeOrientation(raw);
   final small = decoded.width > width
-      ? img.copyResize(decoded,
-          width: width, interpolation: img.Interpolation.average)
+      ? img.copyResize(
+          decoded,
+          width: width,
+          interpolation: img.Interpolation.average,
+        )
       : decoded;
 
   final w = small.width;
@@ -251,7 +257,8 @@ double _blurScore(_Plane p, _Roi r) {
   for (var y = y0; y < y1; y++) {
     for (var x = x0; x < x1; x++) {
       final i = y * p.w + x;
-      final l = p.data[i - 1] +
+      final l =
+          p.data[i - 1] +
           p.data[i + 1] +
           p.data[i - p.w] +
           p.data[i + p.w] -
@@ -288,7 +295,7 @@ _Plane _downscale2(_Plane p) {
       final i = (2 * y) * p.w + 2 * x;
       out[y * w2 + x] =
           (p.data[i] + p.data[i + 1] + p.data[i + p.w] + p.data[i + p.w + 1]) /
-              4;
+          4;
     }
   }
   return _Plane(w2, h2, out);
@@ -330,7 +337,16 @@ _Shift _bestShift(_Plane a, _Plane b, double roiFraction, int radius) {
 }
 
 /// Normalized cross-correlation antara a(x, y) dan b(x + dx, y + dy).
-double _ncc(_Plane a, _Plane b, int x0, int y0, int x1, int y1, int dx, int dy) {
+double _ncc(
+  _Plane a,
+  _Plane b,
+  int x0,
+  int y0,
+  int x1,
+  int y1,
+  int dx,
+  int dy,
+) {
   var n = 0;
   double sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0;
   for (var y = y0; y < y1; y++) {

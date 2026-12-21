@@ -2,6 +2,7 @@ import 'dart:ui' show Offset;
 
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show DeviceOrientation;
 
 /// Status penguncian yang benar-benar diterapkan (Langkah 2).
 class CameraLockResult {
@@ -69,6 +70,11 @@ class CameraService {
 
     try {
       await controller.initialize();
+      try {
+        await controller.lockCaptureOrientation(DeviceOrientation.portraitUp);
+      } catch (e) {
+        debugPrint('Kunci orientasi gagal: $e');
+      }
     } catch (_) {
       await controller.dispose();
       rethrow;
@@ -103,7 +109,10 @@ class CameraService {
     final c = _controller;
     if (c == null || !c.value.isInitialized) {
       return const CameraLockResult(
-          torchOn: false, exposureLocked: false, focusLocked: false);
+        torchOn: false,
+        exposureLocked: false,
+        focusLocked: false,
+      );
     }
 
     // 1. Torch menyala dulu (kondisi yang jadi acuan penguncian).
@@ -201,10 +210,13 @@ class CameraService {
   }
 
   Future<void> dispose() async {
-    // Torch harus mati sebelum controller dibuang.
-    await setTorch(false);
     final c = _controller;
+    // Lepas referensi dulu supaya layar tidak memakai controller yang dibuang.
     _controller = null;
-    await c?.dispose();
+    if (c == null) return;
+    try {
+      await c.setFlashMode(FlashMode.off); // torch mati sebelum dibuang
+    } catch (_) {}
+    await c.dispose();
   }
 }
