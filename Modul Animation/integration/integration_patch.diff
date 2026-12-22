@@ -1,0 +1,55 @@
+diff -ru a/aplikasi/bumiliy/lib/main.dart b/aplikasi/bumiliy/lib/main.dart
+--- a/aplikasi/bumiliy/lib/main.dart
++++ b/aplikasi/bumiliy/lib/main.dart
+@@ -10,6 +10,7 @@
+ import 'package:flutter_tts/flutter_tts.dart';
+ import 'package:image_picker/image_picker.dart';
+ import 'package:share_plus/share_plus.dart';
++import 'package:bumiliy_education/bumiliy_education.dart' show BumiliyEducation;
+ 
+ void main() async {
+   WidgetsFlutterBinding.ensureInitialized();
+@@ -804,6 +805,31 @@
+             'Edukasi',
+             style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+           ),
++          // Bumiliy Education Center (local package bumiliy_education): one entry, additive.
++          Padding(
++            padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
++            child: Material(
++              color: softPink,
++              borderRadius: BorderRadius.circular(18),
++              child: ListTile(
++                shape: RoundedRectangleBorder(
++                  borderRadius: BorderRadius.circular(18),
++                ),
++                leading: const Icon(
++                  Icons.play_circle_fill_rounded,
++                  color: pink,
++                  size: 34,
++                ),
++                title: const Text(
++                  'Pusat Edukasi Bumiliy',
++                  style: TextStyle(fontWeight: FontWeight.w900),
++                ),
++                subtitle: const Text('Artikel, narasi, video animasi, dan kuis'),
++                trailing: const Icon(Icons.chevron_right_rounded),
++                onTap: () => Navigator.of(context).push(BumiliyEducation.route()),
++              ),
++            ),
++          ),
+           Padding(
+             padding: const EdgeInsets.all(14),
+             child: TextField(
+diff -ru a/aplikasi/bumiliy/pubspec.yaml b/aplikasi/bumiliy/pubspec.yaml
+--- a/aplikasi/bumiliy/pubspec.yaml
++++ b/aplikasi/bumiliy/pubspec.yaml
+@@ -17,6 +17,8 @@
+   flutter_tts: ^4.2.5
+   image_picker: ^1.2.4
+   share_plus: ^13.3.1
++  bumiliy_education:
++    path: ../packages/bumiliy_education
+ 
+ dev_dependencies:
+   flutter_test:

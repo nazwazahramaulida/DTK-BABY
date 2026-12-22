@@ -1,0 +1,49 @@
+content_id,content_type,status,thumbnail,figures,hero,paired_videos
+ART-B01,Article,CONTENT_READY,flutter_package/assets/education/thumbnails/ART-B01.png,FIG-BIL-001.png,PHOTO-001_newborn_swaddled_parent.png,VTOP-B01
+ART-B02,Article,CONTENT_READY,flutter_package/assets/education/thumbnails/ART-B02.png,FIG-BIL-001.png,PHOTO-001_newborn_swaddled_parent.png,VTOP-B01
+ART-B03,Article,CONTENT_READY,flutter_package/assets/education/thumbnails/ART-B03.png,FIG-BIL-002.png,PHOTO-002_healthcare_worker_newborn.png,VTOP-B02
+ART-B04,Article,CONTENT_READY,flutter_package/assets/education/thumbnails/ART-B04.png,FIG-BIL-001.png,PHOTO-002_healthcare_worker_newborn.png,VTOP-B03
+ART-B05,Article,CONTENT_READY,flutter_package/assets/education/thumbnails/ART-B05.png,FIG-BIL-001.png,PHOTO-001_newborn_swaddled_parent.png,VTOP-B04
+ART-B06,Article,CONTENT_READY,flutter_package/assets/education/thumbnails/ART-B06.png,FIG-BIL-005.png,PHOTO-001_newborn_swaddled_parent.png,VTOP-B02
+ART-B07,Article,CONTENT_READY,flutter_package/assets/education/thumbnails/ART-B07.png,FIG-BIL-005.png;FIG-BIL-002.png,PHOTO-002_healthcare_worker_newborn.png,VTOP-B05
+ART-B08,Article,CONTENT_READY,flutter_package/assets/education/thumbnails/ART-B08.png,FIG-BIL-003.png,PHOTO-002_healthcare_worker_newborn.png,VTOP-B06
+ART-B09,Article,CONTENT_READY,flutter_package/assets/education/thumbnails/ART-B09.png,FIG-BIL-004.png,PHOTO-002_healthcare_worker_newborn.png,VTOP-B07
+ART-B10,Article,CONTENT_READY (research_only),flutter_package/assets/education/thumbnails/ART-B10.png,FIG-BIL-004.png,PHOTO-002_healthcare_worker_newborn.png,VTOP-B07
+ART-B12,Article,CONTENT_READY,flutter_package/assets/education/thumbnails/ART-B12.png,,PHOTO-001_newborn_swaddled_parent.png,VTOP-B08
+ART-B13,Article,CONTENT_READY,flutter_package/assets/education/thumbnails/ART-B13.png,,PHOTO-002_healthcare_worker_newborn.png,VTOP-B08
+ART-B14,Article,CONTENT_READY,flutter_package/assets/education/thumbnails/ART-B14.png,FIG-BIL-006.png,PHOTO-002_healthcare_worker_newborn.png,VTOP-B09
+ART-B15,Article,CONTENT_READY,flutter_package/assets/education/thumbnails/ART-B15.png,FIG-BIL-001.png,PHOTO-001_newborn_swaddled_parent.png,VTOP-B10
+ART-C01,Article,CONTENT_READY,flutter_package/assets/education/thumbnails/ART-C01.png,FIG-CLP-001.png;FIG-CLP-002.png,PHOTO-001_newborn_swaddled_parent.png,VTOP-C01
+ART-C02,Article,CONTENT_READY,flutter_package/assets/education/thumbnails/ART-C02.png,FIG-CLP-001.png;FIG-CLP-002.png,PHOTO-002_healthcare_worker_newborn.png,VTOP-C01
+ART-C03,Article,CONTENT_READY,flutter_package/assets/education/thumbnails/ART-C03.png,FIG-CLP-001.png,PHOTO-001_newborn_swaddled_parent.png,VTOP-C02
+ART-C04,Article,CONTENT_READY,flutter_package/assets/education/thumbnails/ART-C04.png,FIG-CLP-004.png,PHOTO-001_newborn_swaddled_parent.png,VTOP-C03
+ART-C05,Article,CONTENT_READY,flutter_package/assets/education/thumbnails/ART-C05.png,FIG-CLP-004.png,PHOTO-002_healthcare_worker_newborn.png,VTOP-C04
+ART-C07,Article,BLOCKED,,,,VTOP-C05
+ART-C08,Article,BLOCKED,,,,VTOP-C06
+ART-C09,Article,BLOCKED,,,,VTOP-C07
+ART-C10,Article,CONTENT_READY,flutter_package/assets/education/thumbnails/ART-C10.png,FIG-CLP-005.png,PHOTO-002_healthcare_worker_newborn.png,VTOP-C08
+ART-C11,Article,CONTENT_READY,flutter_package/assets/education/thumbnails/ART-C11.png,FIG-CLP-005.png,PHOTO-002_healthcare_worker_newborn.png,VTOP-C08
+ART-C12,Article,BLOCKED,,,,VTOP-C09
+ART-C13,Article,CONTENT_READY,flutter_package/assets/education/thumbnails/ART-C13.png,FIG-CLP-005.png,PHOTO-001_newborn_swaddled_parent.png,VTOP-C10
+ART-C14,Article,CONTENT_READY,flutter_package/assets/education/thumbnails/ART-C14.png,FIG-CLP-005.png,PHOTO-001_newborn_swaddled_parent.png,VTOP-C10
+ART-X03,Article,CONTENT_READY,flutter_package/assets/education/thumbnails/ART-X03.png,FIG-CLP-004.png,PHOTO-001_newborn_swaddled_parent.png,VTOP-B04;VTOP-C03
+VTOP-B01,Video,VIDEO_READY,flutter_package/assets/education/videos/VTOP-B01/VTOP-B01.poster.jpg,(animasi 3D prosedural),,ART-B01;ART-B02
+VTOP-B02,Video,VIDEO_READY,flutter_package/assets/education/videos/VTOP-B02/VTOP-B02.poster.jpg,(animasi 3D prosedural),,ART-B03;ART-B06
+VTOP-B03,Video,VIDEO_READY,flutter_package/assets/education/videos/VTOP-B03/VTOP-B03.poster.jpg,(animasi 3D prosedural),,ART-B04
+VTOP-B04,Video,NOT_PRODUCED,,,,ART-B05;ART-X03
+VTOP-B05,Video,NOT_PRODUCED,,,,ART-B07
+VTOP-B06,Video,NOT_PRODUCED,,,,ART-B08
+VTOP-B07,Video,NOT_PRODUCED,,,,ART-B09;ART-B10
+VTOP-B08,Video,NOT_PRODUCED,,,,ART-B12;ART-B13
+VTOP-B09,Video,NOT_PRODUCED,,,,ART-B14
+VTOP-B10,Video,NOT_PRODUCED,,,,ART-B15
+VTOP-C01,Video,NOT_PRODUCED,,,,ART-C01;ART-C02
+VTOP-C02,Video,NOT_PRODUCED,,,,ART-C03
+VTOP-C03,Video,NOT_PRODUCED,,,,ART-C04;ART-X03
+VTOP-C04,Video,NOT_PRODUCED,,,,ART-C05
+VTOP-C05,Video,BLOCKED,,,,ART-C07
+VTOP-C06,Video,BLOCKED,,,,ART-C08
+VTOP-C07,Video,BLOCKED,,,,ART-C09
+VTOP-C08,Video,NOT_PRODUCED,,,,ART-C10;ART-C11
+VTOP-C09,Video,BLOCKED,,,,ART-C12
+VTOP-C10,Video,NOT_PRODUCED,,,,ART-C13;ART-C14
