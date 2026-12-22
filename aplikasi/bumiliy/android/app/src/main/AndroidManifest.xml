@@ -31,4 +31,11 @@
             android:value="2" />
 
     </application>
+
+    <!-- Supaya tombol "Dengarkan" menemukan mesin suara di Android 11+. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
 </manifest>

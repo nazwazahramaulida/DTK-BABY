@@ -5,10 +5,12 @@ on:
     branches: [main]
     paths:
       - "aplikasi/bumiliy/**"
+      - "aplikasi/packages/**"
       - ".github/workflows/build-bumiliy.yml"
   pull_request:
     paths:
       - "aplikasi/bumiliy/**"
+      - "aplikasi/packages/**"
   workflow_dispatch: # tombol "Run workflow" manual di tab Actions
 
 concurrency:

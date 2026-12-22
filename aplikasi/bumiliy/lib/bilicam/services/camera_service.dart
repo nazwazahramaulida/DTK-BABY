@@ -46,11 +46,6 @@ class CameraService {
 
   CameraController? get controller => _controller;
 
-  bool get _usable {
-    final c = _controller;
-    return c != null && c.value.isInitialized;
-  }
-
   Future<void> initialize() async {
     final cameras = await availableCameras();
     if (cameras.isEmpty) {

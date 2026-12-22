@@ -66,5 +66,7 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Kamera dipakai untuk memotret kulit bayi dan menghitung perkiraan bilirubin. Foto langsung dihapus setelah dihitung.</string>
 </dict>
 </plist>

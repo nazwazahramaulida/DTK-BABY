@@ -1,0 +1,460 @@
+{
+ "id": "ART-B07",
+ "type": "article",
+ "title": "Tanda Bahaya dan Kapan Mencari Pertolongan",
+ "module": "Bilirubin",
+ "batch": "batch03",
+ "content_review_status": "DRAFT — NEEDS CLINICAL REVIEW",
+ "audio_status": "DRAFT — dibuat sebelum review klinis",
+ "ai_voice_label": "Suara narasi dibuat dengan AI (VoxCPM2).",
+ "voice_profile": {
+  "profile_id": "BUMILIY-VOICE-ARTICLE-C",
+  "version": "v6",
+  "status": "APPROVED BY PIC",
+  "reference_sha256": "9274d5695ea0c95a9b00b084e13e5d7031417ffd51f7baf384f8354f75fc8b9d",
+  "engine": "VoxCPM2",
+  "model_id": "openbmb/VoxCPM2",
+  "cfg_value": 2.0,
+  "inference_timesteps": 10,
+  "seed": 42
+ },
+ "text": {
+  "script": "ART-B07.script.txt",
+  "spoken": "ART-B07.spoken.txt",
+  "source": {
+   "document": "ART-B07 Draft Content Package v0.1 (7 Des 2026)",
+   "section": "Bagian 2 — Naskah audio AUD-B07 / transkrip TRN-B07",
+   "document_status": "PROPOSED — NEEDS CLINICAL REVIEW",
+   "sha256": "63330b9e69f615487e61bc6fc16a8664c976e89f7de3deeac05e31868528a195",
+   "change": "PIC 22 Des 2026 (keputusan 5E): paragraf 10 \"Anda\" -> \"Bunda\""
+  }
+ },
+ "files": {
+  "mp3": {
+   "file": "ART-B07.mp3",
+   "bytes": 3806829,
+   "sample_rate": 48000,
+   "bitrate_kbps": 192,
+   "channels": 1,
+   "sha256": "143231919ae076d390279c14ed9db2e9993d280ae0044246ee351ad4218a9190"
+  },
+  "wav": {
+   "file": "ART-B07.wav",
+   "bytes": 15220364,
+   "sample_rate": 48000,
+   "subtype": "PCM_16",
+   "sha256": "e2b48f28baafcb183127af11144746ab78dfa2a3464c96ca1e07778e7b922e59",
+   "location": "production backup (tidak dibundel di aplikasi)"
+  },
+  "words": "ART-B07.words.json",
+  "pauses": "ART-B07.pauses.json",
+  "paragraphs": "ART-B07.paragraphs.json"
+ },
+ "duration_s": 158.54,
+ "words": 385,
+ "words_per_minute": 145.7,
+ "segments": [
+  {
+   "index": 1,
+   "label": null,
+   "first_word": 0,
+   "last_word": 26,
+   "start_ms": 180,
+   "end_ms": 10380
+  },
+  {
+   "index": 2,
+   "label": null,
+   "first_word": 27,
+   "last_word": 51,
+   "start_ms": 11160,
+   "end_ms": 21500
+  },
+  {
+   "index": 3,
+   "label": null,
+   "first_word": 52,
+   "last_word": 81,
+   "start_ms": 22320,
+   "end_ms": 34120
+  },
+  {
+   "index": 4,
+   "label": null,
+   "first_word": 82,
+   "last_word": 118,
+   "start_ms": 34840,
+   "end_ms": 48580
+  },
+  {
+   "index": 5,
+   "label": null,
+   "first_word": 119,
+   "last_word": 176,
+   "start_ms": 49440,
+   "end_ms": 71860
+  },
+  {
+   "index": 6,
+   "label": null,
+   "first_word": 177,
+   "last_word": 221,
+   "start_ms": 72520,
+   "end_ms": 89660
+  },
+  {
+   "index": 7,
+   "label": null,
+   "first_word": 222,
+   "last_word": 287,
+   "start_ms": 90380,
+   "end_ms": 113880
+  },
+  {
+   "index": 8,
+   "label": null,
+   "first_word": 288,
+   "last_word": 319,
+   "start_ms": 114600,
+   "end_ms": 129500
+  },
+  {
+   "index": 9,
+   "label": null,
+   "first_word": 320,
+   "last_word": 346,
+   "start_ms": 130340,
+   "end_ms": 141720
+  },
+  {
+   "index": 10,
+   "label": null,
+   "first_word": 347,
+   "last_word": 384,
+   "start_ms": 142440,
+   "end_ms": 158300
+  }
+ ],
+ "checks": {
+  "whisper_wer": 0.023,
+  "whisper_transcript": "Bayi baru lahir dapat mengalami kulit atau mata yang tampak kuning. Kondisi ini cukup sering terjadi. Namun, ada tanda tertentu yang perlu diperhatikan dan tidak boleh ditunggu. Hal paling penting untuk diingat, bila bayi menunjukkan tanda bahaya, segera cari pertolongan medis. Jangan menunggu hasil foto, hasil screening, atau notifikasi dari aplikasi ini. Segera bawa bayi ke instalasi gawat darurat atau fasilitas kesehatan yang mampu menangani bayi baru lahir apabila bayi mengalami kejang, tampak sangat lemas, sulit dibangunkan, atau tidak bergerak seperti biasanya. Perhatikan juga, bila bayi tidak mau menyusu, tidak mampu mengisap dengan baik, atau isapannya sangat lemah, tangisan yang sangat melengking, tubuh yang kaku atau melengkung ke belakang, dan perubahan kesadaran juga merupakan tanda yang perlu segera diperiksa. Gangguan napas juga tidak boleh ditunggu. Contohnya, bayi tampak kesulitan bernapas, napas sangat cepat, dada tertarik ke dalam, atau napas berhenti sesaat. Bila suhu bayi yang diukur lebih dari 37 ,5 derajat Celcius atau kurang dari 35 ,5 derajat Celcius, segera cari penilaian tenaga kesehatan. Jangan menunda pertolongan bila bayi tampak sakit. Ada pula tanda kuning yang memerlukan pemeriksaan segera. Bila bayi tampak kuning dalam 24 jam pertama. Setelah lahir, segera bawa bayi untuk diperiksa. Bila telapak tangan atau telapak kaki tampak kuning pada usia berapapun, bayi juga perlu segera dinilai oleh tenaga kesehatan. Hubungi bidan atau dokter secepatnya bila kuning menetap, tampak bertambah, atau disertai urin berwarna gelap seperti teh dan tinja yang sangat pucat, putih, atau seperti dempul. Kuning yang berlangsung lebih dari 14 hari pada bayi dengan usia kehamilan 37 minggu atau lebih, atau lebih dari 21 hari pada bayi dengan usia kehamilan kurang dari 37 minggu. Memerlukan pemeriksaan lanjutan. Saat mencari pertolongan, bawalah buku KIA jika tersedia. Siapkan informasi waktu lahir, usia kehamilan, catatan menyusu dan popok, serta hasil pemeriksaan bilirubin sebelumnya. Informasi ini dapat membantu tenaga kesehatan memahami kondisi bayi. Jangan memulai obat atau terapi sendiri tanpa arahan tenaga kesehatan. Asi biasanya dapat diteruskan pada bayi dengan ikterus. Bila bayi sulit menyusu, segera mintalah bantuan tenaga kesehatan. Ingat, foto dan hasil screening aplikasi bukan pemeriksaan kadar bilirubin dan tidak dapat memastikan bayi aman. Jangan pernah menunda pertolongan untuk menunggu hasil aplikasi. Bila bunda merasa khawatir atau melihat perubahan pada bayi, segera minta bantuan tenaga kesehatan.",
+  "pause_comma_s": [
+   0.16,
+   0.16,
+   0.17,
+   0.15,
+   0.15,
+   0.22,
+   0.14,
+   0.15,
+   0.17,
+   0.17,
+   0.16,
+   0.17,
+   0.16,
+   0.16,
+   0.15,
+   0.15,
+   0.21,
+   0.19,
+   0.2,
+   0.2,
+   0.18,
+   0.15,
+   0.2,
+   0.16,
+   0.2,
+   0.22,
+   0.14,
+   0.16,
+   0.15,
+   0.15,
+   0.16,
+   0.14,
+   0.19
+  ],
+  "pause_sentence_s": [
+   0.41,
+   0.36,
+   0.36,
+   0.35,
+   0.38,
+   0.36,
+   0.36,
+   0.39,
+   0.37,
+   0.35,
+   0.41,
+   0.38,
+   0.41,
+   0.39,
+   0.44,
+   0.4
+  ],
+  "pause_paragraph_s": [
+   0.68,
+   0.64,
+   0.63,
+   0.69,
+   0.65,
+   0.66,
+   0.61,
+   0.67,
+   0.62
+  ],
+  "pause_before_ya_s": [],
+  "pauses_left_as_spoken": [],
+  "alignment": {
+   "aligner": "indonesian-nlp/wav2vec2-large-xlsr-indonesian",
+   "words_without_time": [],
+   "onset_err_ms_median": 40,
+   "onset_err_ms_max": 100,
+   "first_word_vs_sound_ms": 100,
+   "last_word_vs_sound_ms": -150,
+   "fa_vs_whisper_start_ms_median": 40,
+   "low_score_words": [
+    {
+     "i": 40,
+     "text": "medis.",
+     "start_ms": 16240,
+     "end_ms": 16560,
+     "score": 0.483
+    },
+    {
+     "i": 74,
+     "text": "lemas,",
+     "start_ms": 30560,
+     "end_ms": 30840,
+     "score": 0.442
+    },
+    {
+     "i": 85,
+     "text": "bayi",
+     "start_ms": 36200,
+     "end_ms": 36360,
+     "score": 0.355
+    },
+    {
+     "i": 130,
+     "text": "napas",
+     "start_ms": 54540,
+     "end_ms": 54820,
+     "score": 0.414
+    },
+    {
+     "i": 134,
+     "text": "tertarik",
+     "start_ms": 55980,
+     "end_ms": 56300,
+     "score": 0.476
+    },
+    {
+     "i": 154,
+     "text": "Celsius,",
+     "start_ms": 62640,
+     "end_ms": 63080,
+     "score": 0.253
+    },
+    {
+     "i": 164,
+     "text": "Celsius,",
+     "start_ms": 66020,
+     "end_ms": 66480,
+     "score": 0.275
+    },
+    {
+     "i": 178,
+     "text": "pula",
+     "start_ms": 72840,
+     "end_ms": 73020,
+     "score": 0.355
+    },
+    {
+     "i": 234,
+     "text": "urine",
+     "start_ms": 95360,
+     "end_ms": 95600,
+     "score": 0.198
+    },
+    {
+     "i": 275,
+     "text": "bayi",
+     "start_ms": 108740,
+     "end_ms": 108920,
+     "score": 0.389
+    },
+    {
+     "i": 305,
+     "text": "popok,",
+     "start_ms": 122660,
+     "end_ms": 122960,
+     "score": 0.25
+    },
+    {
+     "i": 319,
+     "text": "bayi.",
+     "start_ms": 129320,
+     "end_ms": 129500,
+     "score": 0.27
+    },
+    {
+     "i": 335,
+     "text": "bayi",
+     "start_ms": 136660,
+     "end_ms": 136840,
+     "score": 0.339
+    },
+    {
+     "i": 337,
+     "text": "ikterus.",
+     "start_ms": 137240,
+     "end_ms": 137600,
+     "score": 0.153
+    },
+    {
+     "i": 379,
+     "text": "bayi,",
+     "start_ms": 155760,
+     "end_ms": 155940,
+     "score": 0.463
+    },
+    {
+     "i": 384,
+     "text": "kesehatan.",
+     "start_ms": 157760,
+     "end_ms": 158300,
+     "score": 0.392
+    }
+   ]
+  },
+  "ya": [],
+  "identity_ecapa": {
+   "sim_sample_C": 0.905,
+   "sim_sample_B": 0.883,
+   "note": "ECAPA cannot separate sample C from sample B (0.982); this checks drift, not identity."
+  },
+  "per_segment": [
+   {
+    "audio": "ART-B07",
+    "paragraf": 1,
+    "kata": 27,
+    "durasi_bicara_s": 10.2,
+    "kata_per_menit_tanpa_jeda_paragraf": 158.8,
+    "f0_median_hz": 238.4,
+    "f0_sd_semitone": 3.76,
+    "sim_sampelC": 0.875,
+    "sim_sampelB": 0.849
+   },
+   {
+    "audio": "ART-B07",
+    "paragraf": 2,
+    "kata": 25,
+    "durasi_bicara_s": 10.34,
+    "kata_per_menit_tanpa_jeda_paragraf": 145.1,
+    "f0_median_hz": 237.7,
+    "f0_sd_semitone": 3.58,
+    "sim_sampelC": 0.873,
+    "sim_sampelB": 0.857
+   },
+   {
+    "audio": "ART-B07",
+    "paragraf": 3,
+    "kata": 30,
+    "durasi_bicara_s": 11.8,
+    "kata_per_menit_tanpa_jeda_paragraf": 152.5,
+    "f0_median_hz": 221.2,
+    "f0_sd_semitone": 3.28,
+    "sim_sampelC": 0.856,
+    "sim_sampelB": 0.832
+   },
+   {
+    "audio": "ART-B07",
+    "paragraf": 4,
+    "kata": 37,
+    "durasi_bicara_s": 13.74,
+    "kata_per_menit_tanpa_jeda_paragraf": 161.6,
+    "f0_median_hz": 231.6,
+    "f0_sd_semitone": 3.67,
+    "sim_sampelC": 0.897,
+    "sim_sampelB": 0.876
+   },
+   {
+    "audio": "ART-B07",
+    "paragraf": 5,
+    "kata": 58,
+    "durasi_bicara_s": 22.42,
+    "kata_per_menit_tanpa_jeda_paragraf": 155.2,
+    "f0_median_hz": 227.7,
+    "f0_sd_semitone": 3.48,
+    "sim_sampelC": 0.888,
+    "sim_sampelB": 0.861
+   },
+   {
+    "audio": "ART-B07",
+    "paragraf": 6,
+    "kata": 45,
+    "durasi_bicara_s": 17.14,
+    "kata_per_menit_tanpa_jeda_paragraf": 157.5,
+    "f0_median_hz": 229.0,
+    "f0_sd_semitone": 3.39,
+    "sim_sampelC": 0.88,
+    "sim_sampelB": 0.854
+   },
+   {
+    "audio": "ART-B07",
+    "paragraf": 7,
+    "kata": 66,
+    "durasi_bicara_s": 23.5,
+    "kata_per_menit_tanpa_jeda_paragraf": 168.5,
+    "f0_median_hz": 229.0,
+    "f0_sd_semitone": 3.36,
+    "sim_sampelC": 0.877,
+    "sim_sampelB": 0.852
+   },
+   {
+    "audio": "ART-B07",
+    "paragraf": 8,
+    "kata": 32,
+    "durasi_bicara_s": 14.9,
+    "kata_per_menit_tanpa_jeda_paragraf": 128.9,
+    "f0_median_hz": 231.6,
+    "f0_sd_semitone": 3.42,
+    "sim_sampelC": 0.89,
+    "sim_sampelB": 0.876
+   },
+   {
+    "audio": "ART-B07",
+    "paragraf": 9,
+    "kata": 27,
+    "durasi_bicara_s": 11.38,
+    "kata_per_menit_tanpa_jeda_paragraf": 142.4,
+    "f0_median_hz": 226.3,
+    "f0_sd_semitone": 3.22,
+    "sim_sampelC": 0.883,
+    "sim_sampelB": 0.865
+   },
+   {
+    "audio": "ART-B07",
+    "paragraf": 10,
+    "kata": 38,
+    "durasi_bicara_s": 15.86,
+    "kata_per_menit_tanpa_jeda_paragraf": 143.8,
+    "f0_median_hz": 221.2,
+    "f0_sd_semitone": 3.27,
+    "sim_sampelC": 0.896,
+    "sim_sampelB": 0.882
+   }
+  ]
+ },
+ "produced_at": "2026-12-22T09:58:07+00:00",
+ "gen_seconds": 1678.5,
+ "chunk_history": [
+  {
+   "chunk": 10,
+   "replaced_at": "20261222164809",
+   "old_spoken_text": "Ingat, foto dan hasil skrining aplikasi bukan pemeriksaan kadar bilirubin dan tidak dapat memastikan bayi aman. Jangan pernah menunda pertolongan untuk menunggu hasil aplikasi. Bila Anda merasa khawatir atau melihat perubahan pada bayi, segera minta bantuan tenaga kesehatan.",
+   "old_file": "replaced/20261222164809_ART-B07.BUMILIY-VOICE-ARTICLE-C.chunk10.wav",
+   "reason": "PIC 22 Des 2026 (keputusan 5E): sapaan \"Anda\" diganti \"Bunda\""
+  }
+ ]
+}
