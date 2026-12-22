@@ -1,0 +1,6 @@
+# Tambahkan di aplikasi/bumiliy/pubspec.yaml, di bawah `dependencies:`.
+# Paket diletakkan di aplikasi/packages/bumiliy_education (di luar folder aplikasi,
+# sehingga `flutter analyze` aplikasi tidak ikut menganalisis paket ini).
+dependencies:
+  bumiliy_education:
+    path: ../packages/bumiliy_education
