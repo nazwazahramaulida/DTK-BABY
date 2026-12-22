@@ -17,9 +17,8 @@ class BackendException implements Exception {
 
 /// Tempat akun dan data disimpan.
 ///
-/// Semua layar hanya memakai kelas ini lewat AppStore. Untuk pindah ke
-/// database online (misalnya Firebase), buat kelas baru yang mengisi
-/// kelima fungsi di bawah, lalu ganti `LocalBackend()` di main.dart.
+/// Semua layar hanya memakai kelas ini lewat AppStore. Aplikasi memakai
+/// SupabaseBackend (online). LocalBackend hanya untuk uji tanpa internet.
 abstract class Backend {
   /// Akun yang masih masuk, atau null.
   Future<Account?> restoreSession();
@@ -34,10 +33,20 @@ abstract class Backend {
 
   Future<void> signOut();
 
+  /// Kirim kode reset kata sandi ke email.
+  Future<void> sendResetCode(String email);
+
+  /// Ganti kata sandi dengan kode dari email, lalu langsung masuk.
+  Future<Account> resetPassword({
+    required String email,
+    required String code,
+    required String password,
+  });
+
   Future<void> save(Account account);
 }
 
-/// Sementara: semua data disimpan di HP ini, tanpa internet.
+/// Untuk uji: semua data disimpan di HP ini, tanpa internet.
 /// Data hilang kalau aplikasi dihapus dan tidak pindah ke HP lain.
 class LocalBackend implements Backend {
   static const _session = 'nc_session';
@@ -112,6 +121,20 @@ class LocalBackend implements Backend {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_session);
   }
+
+  static const _noReset = BackendException(
+    'Reset kata sandi hanya bisa lewat akun online.',
+  );
+
+  @override
+  Future<void> sendResetCode(String email) async => throw _noReset;
+
+  @override
+  Future<Account> resetPassword({
+    required String email,
+    required String code,
+    required String password,
+  }) async => throw _noReset;
 
   @override
   Future<void> save(Account account) async {

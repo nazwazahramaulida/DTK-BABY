@@ -22,15 +22,22 @@ class _ConditionScreenState extends State<ConditionScreen> {
   /// Pertama kali, "Belum ada" harus dipilih sendiri, tidak langsung tercentang.
   late bool _none = widget.editing && !_yellow && !_cleft;
 
+  bool _busy = false;
+
   Future<void> _submit() async {
     if (!_yellow && !_cleft && !_none) {
       showMessage(context, 'Pilih salah satu dulu, ya.');
       return;
     }
-    await AppStore.instance.saveBaby(
-      widget.baby.copyWith(watchBilirubin: _yellow, watchCleft: _cleft),
+    setState(() => _busy = true);
+    final ok = await trySave(
+      context,
+      AppStore.instance.saveBaby(
+        widget.baby.copyWith(watchBilirubin: _yellow, watchCleft: _cleft),
+      ),
     );
     if (!mounted) return;
+    if (!ok) return setState(() => _busy = false);
     Navigator.of(context).popUntil((r) => r.isFirst);
   }
 
@@ -51,7 +58,7 @@ class _ConditionScreenState extends State<ConditionScreen> {
           ),
         ),
       FilledButton(
-        onPressed: _submit,
+        onPressed: _busy ? null : _submit,
         child: Text(widget.editing ? 'Simpan' : 'Lanjut'),
       ),
     ],

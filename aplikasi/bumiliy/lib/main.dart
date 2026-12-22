@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'data/app_store.dart';
-import 'data/backend.dart';
+import 'data/supabase_backend.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/baby_form_screen.dart';
 import 'screens/shell.dart';
@@ -10,8 +10,7 @@ import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Ganti LocalBackend() dengan database online kalau sudah siap.
-  await AppStore.instance.init(LocalBackend());
+  await AppStore.instance.init(SupabaseBackend());
   runApp(StoreScope(child: const NewbornCareApp()));
 }
 

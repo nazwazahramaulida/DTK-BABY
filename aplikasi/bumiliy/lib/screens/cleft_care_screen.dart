@@ -102,9 +102,12 @@ class _CleftCareScreenState extends State<CleftCareScreen> {
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           value: baby.cleftOperated,
-          onChanged: (v) {
-            setState(() => _showAfter = v);
-            store.saveBaby(baby.copyWith(cleftOperated: v));
+          onChanged: (v) async {
+            final ok = await trySave(
+              context,
+              store.saveBaby(baby.copyWith(cleftOperated: v)),
+            );
+            if (ok && mounted) setState(() => _showAfter = v);
           },
           title: const Text(
             'Si kecil sudah dioperasi',

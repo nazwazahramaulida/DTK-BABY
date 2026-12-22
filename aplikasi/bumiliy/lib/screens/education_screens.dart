@@ -299,7 +299,7 @@ class _ArticleScreenState extends State<ArticleScreen> {
     return PageFrame(
       trailing: IconButton(
         tooltip: saved ? 'Hapus dari simpanan' : 'Simpan artikel',
-        onPressed: () => store.toggleArticle(a.id),
+        onPressed: () => trySave(context, store.toggleArticle(a.id)),
         color: saved ? AppColors.pink : AppColors.ink,
         icon: Icon(
           saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
@@ -326,7 +326,7 @@ class _ArticleScreenState extends State<ArticleScreen> {
             SizedBox(
               width: 68,
               child: FilledButton(
-                onPressed: store.cycleTextScale,
+                onPressed: () => trySave(context, store.cycleTextScale()),
                 style: _softButton.copyWith(
                   padding: const WidgetStatePropertyAll(EdgeInsets.zero),
                 ),

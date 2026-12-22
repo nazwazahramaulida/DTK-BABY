@@ -319,7 +319,9 @@ class _Visits extends StatelessWidget {
                 text: '${v.title}, ${formatDate(v.date)}',
                 action: 'Hapus',
               );
-              if (yes) await store.deleteVisit(v.id);
+              if (yes && context.mounted) {
+                await trySave(context, store.deleteVisit(v.id));
+              }
             },
           ),
       ],

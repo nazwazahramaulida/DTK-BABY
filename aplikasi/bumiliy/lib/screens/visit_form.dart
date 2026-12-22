@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/app_store.dart';
+import '../data/backend.dart';
 import '../data/format.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -25,6 +26,8 @@ class _VisitFormState extends State<_VisitForm> {
   final _place = TextEditingController();
   DateTime? _date;
   bool _checked = false;
+  bool _busy = false;
+  String? _error;
 
   @override
   void dispose() {
@@ -36,8 +39,22 @@ class _VisitFormState extends State<_VisitForm> {
   Future<void> _save() async {
     setState(() => _checked = true);
     if (!_form.currentState!.validate() || _date == null) return;
-    await AppStore.instance.addVisit(_title.text, _place.text, _date!);
-    if (mounted) Navigator.of(context).pop();
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await AppStore.instance.addVisit(_title.text, _place.text, _date!);
+      if (mounted) Navigator.of(context).pop();
+    } on BackendException catch (e) {
+      // Pesan bawah layar tertutup lembar ini, jadi ditulis di dalamnya.
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = e.message;
+        });
+      }
+    }
   }
 
   @override
@@ -97,8 +114,16 @@ class _VisitFormState extends State<_VisitForm> {
                     },
                   ),
                 ),
+                if (_error != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(
+                      _error!,
+                      style: AppText.small.copyWith(color: AppColors.error),
+                    ),
+                  ),
                 FilledButton(
-                  onPressed: _save,
+                  onPressed: _busy ? null : _save,
                   child: const Text('Simpan jadwal'),
                 ),
               ],

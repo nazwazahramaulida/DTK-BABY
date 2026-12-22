@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'backend.dart';
+import 'ids.dart';
 import 'models.dart';
 
 /// Keadaan aplikasi yang dipakai semua layar.
@@ -56,6 +57,18 @@ class AppStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> sendResetCode(String email) => _backend.sendResetCode(email);
+
+  Future<void> resetPassword(String email, String code, String password) async {
+    _account = await _backend.resetPassword(
+      email: email,
+      code: code,
+      password: password,
+    );
+    tab = 0;
+    notifyListeners();
+  }
+
   Future<void> signOut() async {
     await _backend.signOut();
     _account = null;
@@ -68,17 +81,30 @@ class AppStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> _queue = Future.value();
+
   /// Simpan dulu, baru tampilkan, supaya layar tidak mendahului data.
-  Future<void> _update(Account next) async {
-    await _backend.save(next);
-    _account = next;
-    notifyListeners();
+  /// Bergiliran, supaya dua perubahan cepat tidak saling menimpa.
+  /// Gagal menyimpan = BackendException; layar menangkapnya lewat trySave.
+  Future<void> _update(Account Function(Account now) change) {
+    final owner = _account!.id;
+    final job = _queue.then((_) async {
+      final now = _account;
+      if (now == null || now.id != owner) return;
+      final next = change(now);
+      await _backend.save(next);
+      if (_account?.id != owner) return;
+      _account = next;
+      notifyListeners();
+    });
+    _queue = job.catchError((_) {});
+    return job;
   }
 
   Future<void> rename(String name) =>
-      _update(_account!.copyWith(name: name.trim()));
+      _update((a) => a.copyWith(name: name.trim()));
 
-  Future<void> saveBaby(Baby baby) => _update(_account!.copyWith(baby: baby));
+  Future<void> saveBaby(Baby baby) => _update((a) => a.copyWith(baby: baby));
 
   Future<void> addExam({
     required ExamType type,
@@ -87,60 +113,54 @@ class AppStore extends ChangeNotifier {
     String note = '',
   }) {
     final exam = Exam(
-      id: _newId(),
+      id: newId(),
       type: type,
       time: time,
       mgDl: mgDl,
       note: note.trim(),
     );
-    return _update(_account!.copyWith(exams: [..._account!.exams, exam]));
+    return _update((a) => a.copyWith(exams: [...a.exams, exam]));
   }
 
   Future<void> deleteExam(String id) => _update(
-    _account!.copyWith(
+    (a) => a.copyWith(
       exams: [
-        for (final e in _account!.exams)
+        for (final e in a.exams)
           if (e.id != id) e,
       ],
     ),
   );
 
-  Future<void> addVisit(String title, String place, DateTime date) => _update(
-    _account!.copyWith(
-      visits: [
-        ..._account!.visits,
-        Visit(
-          id: _newId(),
-          title: title.trim(),
-          place: place.trim(),
-          date: date,
-        ),
-      ],
-    ),
-  );
+  Future<void> addVisit(String title, String place, DateTime date) {
+    final visit = Visit(
+      id: newId(),
+      title: title.trim(),
+      place: place.trim(),
+      date: date,
+    );
+    return _update((a) => a.copyWith(visits: [...a.visits, visit]));
+  }
 
   Future<void> deleteVisit(String id) => _update(
-    _account!.copyWith(
+    (a) => a.copyWith(
       visits: [
-        for (final v in _account!.visits)
+        for (final v in a.visits)
           if (v.id != id) v,
       ],
     ),
   );
 
   Future<void> saveDoctorNote(String note) =>
-      _update(_account!.copyWith(doctorNote: note.trim()));
+      _update((a) => a.copyWith(doctorNote: note.trim()));
 
-  Future<void> toggleArticle(String id) {
-    final saved = {..._account!.savedArticles};
+  Future<void> toggleArticle(String id) => _update((a) {
+    final saved = {...a.savedArticles};
     if (!saved.remove(id)) saved.add(id);
-    return _update(_account!.copyWith(savedArticles: saved));
-  }
+    return a.copyWith(savedArticles: saved);
+  });
 
   Future<void> cycleTextScale() =>
-      _update(_account!.copyWith(textScale: (_account!.textScale + 2) % 6));
-
-  String _newId() => DateTime.now().microsecondsSinceEpoch.toString();
+      _update((a) => a.copyWith(textScale: (a.textScale + 2) % 6));
 }
 
 /// Dipasang sekali di main.dart, di atas semua layar.

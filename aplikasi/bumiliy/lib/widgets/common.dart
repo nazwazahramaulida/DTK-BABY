@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/backend.dart';
 import '../theme.dart';
 
 /// Kerangka layar: tombol kembali, isi yang bisa digulir, tombol di bawah.
@@ -392,6 +393,21 @@ class InfoRow extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Jalankan penyimpanan. Kalau gagal (misalnya tanpa internet), tampilkan
+/// pesannya dan kembalikan false, supaya layar tidak ditutup.
+Future<bool> trySave(BuildContext context, Future<void> job) async {
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    await job;
+    return true;
+  } on BackendException catch (e) {
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(e.message)));
+    return false;
+  }
 }
 
 void showMessage(BuildContext context, String text) {

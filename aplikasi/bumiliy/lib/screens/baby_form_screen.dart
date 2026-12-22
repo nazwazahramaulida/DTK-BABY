@@ -32,6 +32,7 @@ class _BabyFormScreenState extends State<BabyFormScreen> {
       : TimeOfDay.fromDateTime(_old.birth);
   late String _gender = _old?.gender ?? 'Perempuan';
   bool _checked = false;
+  bool _busy = false;
 
   @override
   void dispose() {
@@ -101,8 +102,11 @@ class _BabyFormScreenState extends State<BabyFormScreen> {
         MaterialPageRoute<void>(builder: (_) => ConditionScreen(baby: baby)),
       );
     } else {
-      await AppStore.instance.saveBaby(baby);
-      if (mounted) Navigator.of(context).pop();
+      setState(() => _busy = true);
+      final ok = await trySave(context, AppStore.instance.saveBaby(baby));
+      if (!mounted) return;
+      if (!ok) return setState(() => _busy = false);
+      Navigator.of(context).pop();
     }
   }
 
@@ -123,7 +127,7 @@ class _BabyFormScreenState extends State<BabyFormScreen> {
         subtitle: 'Kondisi tiap bayi berbeda, jadi isi sesuai buku KIA.',
         bottom: [
           FilledButton(
-            onPressed: _submit,
+            onPressed: _busy ? null : _submit,
             child: Text(_old == null ? 'Lanjut' : 'Simpan'),
           ),
         ],

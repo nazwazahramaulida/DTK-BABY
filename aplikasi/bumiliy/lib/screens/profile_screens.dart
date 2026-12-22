@@ -47,7 +47,8 @@ class ProfileScreen extends StatelessWidget {
                   initial: account.name,
                 );
                 if (name != null && name.trim().isNotEmpty) {
-                  await store.rename(name);
+                  if (!context.mounted) return;
+                  await trySave(context, store.rename(name));
                 }
               },
               child: const Text('Ubah'),
@@ -298,8 +299,10 @@ class HelpScreen extends StatelessWidget {
       ),
       _Section(
         'Data saya disimpan di mana?',
-        'Untuk saat ini hanya di HP ini. Data hilang kalau aplikasi dihapus '
-            'dan tidak ikut pindah ke HP lain.',
+        'Di akun Bunda, di database online. Ganti HP pun data tetap ada, '
+            'tinggal masuk dengan email yang sama. Foto kamera tidak disimpan, '
+            'hanya angkanya. Tanpa internet, riwayat terakhir masih bisa '
+            'dibaca, tapi menyimpan data baru perlu internet.',
       ),
     ],
   );

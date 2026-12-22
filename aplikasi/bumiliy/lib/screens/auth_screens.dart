@@ -235,13 +235,126 @@ class _SignInScreenState extends State<SignInScreen> {
           alignment: Alignment.centerLeft,
           child: TextButton(
             style: TextButton.styleFrom(padding: EdgeInsets.zero),
-            onPressed: () => showMessage(
-              context,
-              'Reset kata sandi baru bisa setelah database online dipasang.',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => ResetPasswordScreen(email: _email.text.trim()),
+              ),
             ),
             child: const Text('Lupa kata sandi?'),
           ),
         ),
+      ],
+    ),
+  );
+}
+
+/// Lupa kata sandi: kirim kode ke email, lalu isi kode dan kata sandi baru.
+class ResetPasswordScreen extends StatefulWidget {
+  const ResetPasswordScreen({super.key, this.email = ''});
+  final String email;
+
+  @override
+  State<ResetPasswordScreen> createState() => _ResetPasswordScreenState();
+}
+
+class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
+  final _form = GlobalKey<FormState>();
+  late final _email = TextEditingController(text: widget.email);
+  final _code = TextEditingController();
+  final _password = TextEditingController();
+  bool _sent = false;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _code.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!_form.currentState!.validate()) return;
+    setState(() => _busy = true);
+    final store = AppStore.instance;
+    final ok = await trySave(
+      context,
+      _sent
+          ? store.resetPassword(_email.text, _code.text, _password.text)
+          : store.sendResetCode(_email.text),
+    );
+    if (!mounted) return;
+    if (ok && _sent) {
+      return Navigator.of(context).popUntil((r) => r.isFirst);
+    }
+    setState(() {
+      _busy = false;
+      if (ok) _sent = true;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Form(
+    key: _form,
+    child: PageFrame(
+      title: 'Buat kata sandi baru',
+      subtitle: _sent
+          ? 'Kalau email ini terdaftar, kodenya sudah dikirim ke '
+                '${_email.text.trim()}. Cek juga folder spam.'
+          : 'Kami kirim kode ke email Bunda.',
+      bottom: [
+        FilledButton(
+          onPressed: _busy ? null : _submit,
+          child: Text(
+            _busy
+                ? 'Sebentar...'
+                : _sent
+                ? 'Simpan dan masuk'
+                : 'Kirim kode',
+          ),
+        ),
+        if (_sent)
+          TextButton(
+            onPressed: _busy ? null : () => setState(() => _sent = false),
+            child: const Text('Belum dapat kode? Kirim ulang'),
+          ),
+      ],
+      children: [
+        if (!_sent)
+          Field(
+            label: 'Email',
+            child: TextFormField(
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              autofillHints: const [AutofillHints.email],
+              decoration: const InputDecoration(hintText: 'nama@email.com'),
+              validator: _checkEmail,
+            ),
+          ),
+        if (_sent) ...[
+          Field(
+            label: 'Kode dari email',
+            child: TextFormField(
+              controller: _code,
+              keyboardType: TextInputType.number,
+              autofillHints: const [AutofillHints.oneTimeCode],
+              decoration: const InputDecoration(hintText: 'Angka kode'),
+              validator: (v) => (v ?? '').trim().length < 6
+                  ? 'Isi semua angka kodenya'
+                  : null,
+            ),
+          ),
+          Field(
+            label: 'Kata sandi baru',
+            child: _PasswordField(
+              controller: _password,
+              hint: 'Minimal 8 karakter',
+              isNew: true,
+              validator: (v) =>
+                  (v ?? '').length < 8 ? 'Minimal 8 karakter' : null,
+            ),
+          ),
+        ],
       ],
     ),
   );

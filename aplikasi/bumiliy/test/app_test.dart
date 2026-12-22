@@ -5,6 +5,7 @@ import 'package:bumiliy/bilicam/screens/retake_reasons.dart';
 import 'package:bumiliy/data/app_store.dart';
 import 'package:bumiliy/data/backend.dart';
 import 'package:bumiliy/data/format.dart';
+import 'package:bumiliy/data/ids.dart';
 import 'package:bumiliy/data/models.dart';
 import 'package:bumiliy/main.dart';
 import 'package:bumiliy/screens/history_screens.dart';
@@ -60,6 +61,24 @@ void main() {
       backend.register(name: 'B', email: 'A@b.co', password: '12345678'),
       throwsA(isA<BackendException>()),
     );
+  });
+
+  test('nomor data: UUID v4 dan tidak kembar', () {
+    final ids = {for (var i = 0; i < 1000; i++) newId()};
+    expect(ids.length, 1000);
+    final uuid = RegExp(
+      r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+    );
+    expect(ids.every(uuid.hasMatch), isTrue);
+  });
+
+  test('dua simpan artikel yang cepat tidak saling menimpa', () async {
+    final backend = LocalBackend();
+    await backend.register(name: 'A', email: 'a@b.co', password: '12345678');
+    final store = AppStore.instance;
+    await store.init(backend);
+    await Future.wait([store.toggleArticle('x'), store.toggleArticle('y')]);
+    expect(store.account!.savedArticles, {'x', 'y'});
   });
 
   test('ringkasan: perubahan hanya antar TcB/TSB', () {

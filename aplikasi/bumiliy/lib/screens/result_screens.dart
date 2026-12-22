@@ -33,12 +33,16 @@ class _ResultScreenState extends State<ResultScreen> {
   Future<void> _save() async {
     setState(() => _busy = true);
     final store = AppStore.instance;
-    await store.addExam(
-      type: ExamType.camera,
-      time: widget.time,
-      mgDl: widget.mgDl,
+    final ok = await trySave(
+      context,
+      store.addExam(
+        type: ExamType.camera,
+        time: widget.time,
+        mgDl: widget.mgDl,
+      ),
     );
     if (!mounted) return;
+    if (!ok) return setState(() => _busy = false);
     showMessage(context, 'Tersimpan di riwayat.');
     Navigator.of(context).popUntil((r) => r.isFirst);
     store.openTab(2);

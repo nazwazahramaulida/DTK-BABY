@@ -94,7 +94,9 @@ class HistoryScreen extends StatelessWidget {
                       '${formatDate(e.time)}. Tidak bisa dikembalikan.',
                   action: 'Hapus',
                 );
-                if (yes) await store.deleteExam(e.id);
+                if (yes && context.mounted) {
+                  await trySave(context, store.deleteExam(e.id));
+                }
               },
             ),
         ],
@@ -143,13 +145,18 @@ class _ExamFormScreenState extends State<ExamFormScreen> {
     if (!_form.currentState!.validate()) return;
     if (_timeError(store.baby!) != null) return;
     setState(() => _busy = true);
-    await store.addExam(
-      type: _type,
-      time: _time,
-      mgDl: parseDecimal(_value.text)!,
-      note: _note.text,
+    final ok = await trySave(
+      context,
+      store.addExam(
+        type: _type,
+        time: _time,
+        mgDl: parseDecimal(_value.text)!,
+        note: _note.text,
+      ),
     );
-    if (mounted) Navigator.of(context).pop();
+    if (!mounted) return;
+    if (!ok) return setState(() => _busy = false);
+    Navigator.of(context).pop();
   }
 
   @override
@@ -480,7 +487,9 @@ class DoctorSummaryScreen extends StatelessWidget {
                   hint: 'Misalnya: menyusu sebentar-sebentar',
                   maxLines: 4,
                 );
-                if (text != null) await store.saveDoctorNote(text);
+                if (text != null && context.mounted) {
+                  await trySave(context, store.saveDoctorNote(text));
+                }
               },
               child: Text(note.isEmpty ? 'Tulis' : 'Ubah'),
             ),
