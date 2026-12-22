@@ -11,6 +11,8 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'bilicam/bilicam.dart';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppStore.instance.init();
@@ -1196,6 +1198,17 @@ void showScreeningOptions(BuildContext context) {
             },
           ),
           ListTile(
+            leading: const Icon(Icons.center_focus_strong, color: pink),
+            title: const Text('BiliCam (eksperimen)'),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const BiliCamScreen()),
+              );
+            },
+          ),
+          ListTile(
             leading: const Icon(Icons.camera_alt_outlined, color: pink),
             title: const Text('Mode Kamera Penelitian'),
             onTap: () {
@@ -1420,7 +1433,7 @@ class _ResearchCameraScreenState extends State<ResearchCameraScreen> {
           ),
           const SizedBox(height: 8),
           const Text(
-            'Kamera hanya digunakan untuk dokumentasi penelitian dengan persetujuan pengguna. Aplikasi ini TIDAK menghitung bilirubin, memberikan angka hasil, atau menentukan diagnosis dari foto.',
+            'Kamera hanya digunakan untuk dokumentasi penelitian dengan persetujuan pengguna. Mode ini TIDAK menghitung bilirubin, memberikan angka hasil, atau menentukan diagnosis dari foto.',
           ),
           const SizedBox(height: 18),
           Container(
