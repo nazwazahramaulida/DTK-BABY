@@ -348,13 +348,6 @@ class _BiliCamScreenState extends State<BiliCamScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        foregroundColor: BiliColors.ink,
-        elevation: 0,
-        toolbarHeight: 48,
-        title: const Text('BiliCam', style: TextStyle(fontSize: 16)),
-      ),
       body: SafeArea(
         child: Stack(
           children: [
@@ -420,11 +413,64 @@ class _BiliCamScreenState extends State<BiliCamScreen>
     final hasPreview = controller != null && controller.value.isInitialized;
     return ColoredBox(
       color: Colors.black,
-      child: Center(
-        child: hasPreview
-            ? CameraPreview(controller, child: const _GuideOverlay())
-            : const CircularProgressIndicator(color: Colors.white),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: hasPreview
+                ? _filledPreview(controller)
+                : const Center(
+                    child: CircularProgressIndicator(color: Colors.white),
+                  ),
+          ),
+          Positioned(
+            left: 4,
+            top: 4,
+            child: BackButton(
+              color: Colors.white,
+              style: IconButton.styleFrom(backgroundColor: Colors.black26),
+            ),
+          ),
+        ],
       ),
+    );
+  }
+
+  /// Pratinjau memenuhi area. Kotak panduan ikut ukuran gambar penuh, jadi
+  /// tetap cocok dengan area yang dianalisis walau tepinya terpotong.
+  Widget _filledPreview(CameraController controller) {
+    return LayoutBuilder(
+      builder: (context, size) {
+        final ratio = 1 / controller.value.aspectRatio; // lebar/tinggi, tegak
+        var width = size.maxWidth;
+        var height = width / ratio;
+        if (height < size.maxHeight) {
+          height = size.maxHeight;
+          width = height * ratio;
+        }
+        // Kalau potongannya bisa mengenai kotak KULIT, tampilkan utuh saja.
+        if (size.maxHeight / height < 0.6) {
+          return Center(
+            child: CameraPreview(controller, child: const _GuideOverlay()),
+          );
+        }
+        // Geser ke bawah supaya kotak KARTU tetap terlihat.
+        final top = (height * 0.945 - size.maxHeight)
+            .clamp(0.0, height - size.maxHeight)
+            .toDouble();
+        return ClipRect(
+          child: Stack(
+            children: [
+              Positioned(
+                left: (size.maxWidth - width) / 2,
+                top: -top,
+                width: width,
+                height: height,
+                child: CameraPreview(controller, child: const _GuideOverlay()),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -465,16 +511,18 @@ class _BiliCamScreenState extends State<BiliCamScreen>
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        Material(
-          color: BiliColors.soft,
-          borderRadius: BorderRadius.circular(14),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(14),
+        Semantics(
+          button: true,
+          label: 'Hasil tersimpan',
+          child: GestureDetector(
             onTap: _openSaved,
-            child: const SizedBox(
+            child: Container(
               width: 56,
               height: 56,
-              child: Icon(Icons.list_alt_rounded, color: BiliColors.ink),
+              decoration: BoxDecoration(
+                color: BiliColors.swatch,
+                borderRadius: BorderRadius.circular(14),
+              ),
             ),
           ),
         ),
@@ -624,6 +672,10 @@ class _BiliCamScreenState extends State<BiliCamScreen>
             onPressed: _retry,
             child: const Text('Coba lagi'),
           ),
+          TextButton(
+            onPressed: () => Navigator.of(context).maybePop(),
+            child: const Text('Kembali'),
+          ),
         ],
       ),
     );
@@ -690,7 +742,7 @@ class _BiliCamScreenState extends State<BiliCamScreen>
                   number != null ? f(number) : '—',
                   style: const TextStyle(
                     fontSize: 64,
-                    fontWeight: FontWeight.w300,
+                    fontWeight: FontWeight.w700,
                     color: BiliColors.ink,
                   ),
                 ),
@@ -707,14 +759,12 @@ class _BiliCamScreenState extends State<BiliCamScreen>
               const SizedBox(height: 8),
               Text(
                 simulated
-                    ? 'Angka contoh, bukan hasil pemeriksaan bayi ini.'
-                    : (errorMgDl == null
-                          ? 'Estimasi eksperimen, belum diuji di HP ini.'
-                          : 'Galat di data latih rata-rata ±${f(errorMgDl)} '
-                                'mg/dL. Belum diuji di HP ini, galat di sini '
-                                'bisa jauh lebih besar.'),
+                    ? 'Bukan hasil periksa bayi. Cek TcB/TSB ke nakes.'
+                    : 'Estimasi eksperimen'
+                          '${errorMgDl == null ? '' : ' (galat data latih ±${f(errorMgDl)})'}. '
+                          'Angka rendah belum tentu aman. Cek TcB/TSB ke nakes.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12, color: BiliColors.muted),
+                style: const TextStyle(fontSize: 12, color: BiliColors.ink),
               ),
             ] else ...[
               const SizedBox(height: 8),
@@ -743,19 +793,15 @@ class _BiliCamScreenState extends State<BiliCamScreen>
                 textAlign: TextAlign.center,
               ),
             ),
-          const SizedBox(height: 16),
-          const Text(
-            'Bukan hasil diagnosis. Cek TcB/TSB ke nakes.',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12, color: BiliColors.ink),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            safetyNotice,
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 10.5, color: BiliColors.muted),
-          ),
-          Theme(
+          if (number == null) ...[
+            const SizedBox(height: 12),
+            const Text(
+              'Bukan berarti bayi aman. Cek TcB/TSB ke nakes.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12, color: BiliColors.ink),
+            ),
+          ],
+          if (!simulated) Theme(
             data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
             child: ExpansionTile(
               tilePadding: EdgeInsets.zero,
@@ -779,6 +825,11 @@ class _BiliCamScreenState extends State<BiliCamScreen>
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),
+                if (canSaveSample)
+                  TextButton(
+                    onPressed: _saveSample,
+                    child: const Text('Simpan sebagai data latih'),
+                  ),
               ],
             ),
           ),
@@ -806,11 +857,6 @@ class _BiliCamScreenState extends State<BiliCamScreen>
               ],
             ],
           ),
-          if (canSaveSample)
-            TextButton(
-              onPressed: _saveSample,
-              child: const Text('Simpan sebagai data latih'),
-            ),
         ],
       ),
     );
@@ -848,7 +894,7 @@ class _Metric extends StatelessWidget {
           value ?? '—',
           style: const TextStyle(
             fontSize: 22,
-            fontWeight: FontWeight.w500,
+            fontWeight: FontWeight.w600,
             color: BiliColors.ink,
           ),
         ),
@@ -858,7 +904,7 @@ class _Metric extends StatelessWidget {
           width: double.infinity,
           child: Stack(
             children: [
-              const Positioned.fill(child: ColoredBox(color: BiliColors.line)),
+              const Positioned.fill(child: ColoredBox(color: BiliColors.track)),
               Positioned.fill(
                 child: FractionallySizedBox(
                   alignment: Alignment.centerLeft,

@@ -10,4 +10,6 @@ abstract final class BiliColors {
   static const soft = Color(0xFFF3EFEE);
   static const warn = Color(0xFFE8650A);
   static const fail = Color(0xFFC62828);
+  static const swatch = Color(0xFF8F6252); // kotak pengganti foto
+  static const track = Color(0xFFF6E3EA);
 }

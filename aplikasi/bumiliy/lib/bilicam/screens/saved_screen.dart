@@ -114,18 +114,9 @@ class _SavedScreenState extends State<SavedScreen> {
           Container(
             width: 52,
             height: 52,
-            alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: BiliColors.soft,
+              color: BiliColors.swatch,
               borderRadius: BorderRadius.circular(10),
-            ),
-            child: Text(
-              id,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: BiliColors.muted,
-              ),
             ),
           ),
           const SizedBox(width: 14),
