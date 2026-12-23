@@ -20,6 +20,7 @@ dependencies:
   share_plus: ^13.3.1
   shared_preferences: ^2.5.6
   supabase_flutter: ^2.18.6
+  url_launcher: ^6.3.2
 
 dev_dependencies:
   flutter_test:
@@ -29,6 +30,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/images/
     - assets/model/
   fonts:
     - family: Nunito

@@ -4,8 +4,10 @@ import 'dart:typed_data';
 import 'package:bumiliy/bilicam/models/bilicam_result.dart';
 import 'package:bumiliy/bilicam/processing/bilirubin_estimator.dart';
 import 'package:bumiliy/bilicam/processing/feature_extractor.dart';
+import 'package:bumiliy/bilicam/processing/quality_gate.dart';
 import 'package:bumiliy/bilicam/processing/sample_csv.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 
 /// Gambar sintetis: kulit di seluruh frame, kartu di kotak bawah.
 RgbImage frame(List<int> skin, List<int> card) {
@@ -21,6 +23,18 @@ RgbImage frame(List<int> skin, List<int> card) {
 }
 
 const dark = [0, 0, 0];
+
+/// Foto kulit mulus dengan kartu putih, digeser [dx] piksel.
+Uint8List photo({required double light, int dx = 0}) {
+  final im = img.Image(width: 360, height: 640);
+  for (final p in im) {
+    final x = p.x - dx, y = p.y;
+    final card = x >= 85 && x < 275 && y >= 510 && y < 605;
+    final c = card ? const [225, 224, 221] : const [190, 145, 115];
+    p.setRgb(c[0] * light, c[1] * light, c[2] * light);
+  }
+  return img.encodeJpg(im, quality: 92);
+}
 
 void main() {
   test('reflektansi kulit relatif kartu', () {
@@ -51,6 +65,31 @@ void main() {
       frame(skin, [200, 200, 200]),
     ).features!['lab_b']!;
     expect(labB([180, 140, 80]) > labB([180, 140, 120]), isTrue);
+  });
+
+  test(
+    'foto kulit mulus yang diam lolos, yang bergerak jauh ditolak',
+    () async {
+      const gate = QualityGate();
+      final ok = await gate.evaluate(
+        ambient: photo(light: 0.5),
+        torch: photo(light: 1, dx: 3),
+      );
+      expect(ok.issues, isEmpty);
+      final moved = await gate.evaluate(
+        ambient: photo(light: 0.5),
+        torch: photo(light: 1, dx: 26),
+      );
+      expect(moved.issues, contains(QualityIssue.motion));
+    },
+  );
+
+  test('kain merah muda bukan kartu putih', () {
+    final r = extractFeatures(
+      frame(dark, dark),
+      frame([205, 160, 130], [205, 170, 178]),
+    );
+    expect(r.issues, [FeatureIssue.cardNotNeutral]);
   });
 
   test('tanpa kartu ditolak', () {

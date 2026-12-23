@@ -31,7 +31,8 @@ extension QualityIssueText on QualityIssue {
 /// Ambang batas. SEMUA NILAI DEFAULT ADALAH TEBAKAN AWAL, belum dikalibrasi.
 /// Setel setelah melihat angka asli dari beberapa HP.
 class QualityThresholds {
-  /// Variansi Laplacian minimum (makin besar = makin tajam).
+  /// Ketajaman tepi minimum. Sengaja rendah: yang dihitung rata-rata warna,
+  /// jadi buram sedikit tidak mengubah hasil. Yang ditolak hanya buram parah.
   final double minBlurScore;
 
   /// Rata-rata luma (0-255) minimum untuk foto bertorch.
@@ -46,7 +47,8 @@ class QualityThresholds {
   /// Maksimum pergeseran antar foto, sebagai porsi lebar gambar (0-1).
   final double maxShiftFraction;
 
-  /// Korelasi minimum antara tepi foto 1 dan foto 2 (-1..1).
+  /// Korelasi minimum antara tepi foto 1 dan foto 2 (-1..1). 0 = tidak
+  /// dipakai. Kulit bayi mulus, jadi korelasi rendah belum tentu bergerak.
   final double minCorrelation;
 
   /// Minimum kenaikan rata-rata luma akibat torch (foto 2 - foto 1).
@@ -59,16 +61,21 @@ class QualityThresholds {
   final int analysisWidth;
 
   const QualityThresholds({
-    this.minBlurScore = 40,
-    this.minMeanLuma = 60,
+    this.minBlurScore = 4,
+    this.minMeanLuma = 40,
     this.clipLevel = 250,
-    this.maxClipFraction = 0.05,
-    this.maxShiftFraction = 0.02,
-    this.minCorrelation = 0.30,
-    this.minTorchDelta = 12,
+    this.maxClipFraction = 0.20,
+    this.maxShiftFraction = 0.05,
+    this.minCorrelation = 0,
+    this.minTorchDelta = 5,
     this.roiFraction = 0.6,
     this.analysisWidth = 320,
   });
+
+  /// Lebih ketat, untuk perhitungan yang mengurangkan foto 1 dari foto 2
+  /// (model dua foto dan pengumpulan data latih). Kedua foto harus berimpit.
+  const QualityThresholds.pair()
+    : this(maxShiftFraction: 0.02, minCorrelation: 0.30);
 }
 
 /// Hasil pemeriksaan: daftar masalah + angka mentah (untuk menyetel ambang).
@@ -162,14 +169,17 @@ QualityReport _evaluate(_EvalArgs args) {
   final meanA = _mean(amb.luma, roi);
   final meanB = _mean(tor.luma, roi);
   final delta = meanB - meanA;
-  final blur = _blurScore(tor.luma, roi);
+  // Kulit bayi mulus dan hampir tidak punya tepi, jadi ketajaman dan gerak
+  // diukur di area yang juga memuat tepi kartu putih.
+  final edges = _edgeArea(tor.luma.w, tor.luma.h);
+  final blur = _edgeSharpness(tor.luma, edges);
   final clip = _clipFraction(tor.maxChannel, tor.luma.w, roi, t.clipLevel);
 
   // Gerak: bandingkan peta tepi (gradien) di resolusi setengah. Peta tepi
   // tidak peka terhadap beda kecerahan antara foto tanpa dan dengan torch.
   final gA = _gradient(_downscale2(amb.luma));
   final gB = _gradient(_downscale2(tor.luma));
-  final shift = _bestShift(gA, gB, t.roiFraction, 6);
+  final shift = _bestShift(gA, gB, _edgeArea(gA.w, gA.h), 10);
   final shiftMag = math.sqrt(
     (shift.dx * shift.dx + shift.dy * shift.dy).toDouble(),
   );
@@ -179,7 +189,9 @@ QualityReport _evaluate(_EvalArgs args) {
   if (blur < t.minBlurScore) issues.add(QualityIssue.blurry);
   if (meanB < t.minMeanLuma) issues.add(QualityIssue.tooDark);
   if (clip > t.maxClipFraction) issues.add(QualityIssue.glare);
-  if (shiftFraction > t.maxShiftFraction || shift.corr < t.minCorrelation) {
+  // Pergeseran hanya dipercaya kalau kedua peta tepinya memang mirip.
+  final moved = shift.corr >= 0.30 && shiftFraction > t.maxShiftFraction;
+  if (moved || shift.corr < t.minCorrelation) {
     issues.add(QualityIssue.motion);
   }
   if (delta < t.minTorchDelta) issues.add(QualityIssue.weakTorchSignal);
@@ -232,6 +244,14 @@ _Roi _roi(int w, int h, double fraction) {
   return _Roi(mx, my, w - mx, h - my);
 }
 
+/// Dari kotak kulit sampai bawah kartu putih.
+_Roi _edgeArea(int w, int h) => _Roi(
+  (0.12 * w).round(),
+  (0.35 * h).round(),
+  (0.88 * w).round(),
+  (0.97 * h).round(),
+);
+
 double _mean(_Plane p, _Roi r) {
   double sum = 0;
   var n = 0;
@@ -245,32 +265,29 @@ double _mean(_Plane p, _Roi r) {
   return n == 0 ? 0 : sum / n;
 }
 
-/// Variansi Laplacian: ukuran standar ketajaman.
-double _blurScore(_Plane p, _Roi r) {
+/// Kuatnya tepi paling tajam: persentil 99,5 dari |Laplacian|.
+double _edgeSharpness(_Plane p, _Roi r) {
   final x0 = math.max(r.x0, 1);
   final y0 = math.max(r.y0, 1);
   final x1 = math.min(r.x1, p.w - 1);
   final y1 = math.min(r.y1, p.h - 1);
-  double sum = 0;
-  double sumSq = 0;
-  var n = 0;
+  final values = <double>[];
   for (var y = y0; y < y1; y++) {
     for (var x = x0; x < x1; x++) {
       final i = y * p.w + x;
-      final l =
-          p.data[i - 1] +
-          p.data[i + 1] +
-          p.data[i - p.w] +
-          p.data[i + p.w] -
-          4 * p.data[i];
-      sum += l;
-      sumSq += l * l;
-      n++;
+      values.add(
+        (p.data[i - 1] +
+                p.data[i + 1] +
+                p.data[i - p.w] +
+                p.data[i + p.w] -
+                4 * p.data[i])
+            .abs(),
+      );
     }
   }
-  if (n == 0) return 0;
-  final m = sum / n;
-  return sumSq / n - m * m;
+  if (values.isEmpty) return 0;
+  values.sort();
+  return values[(values.length * 0.995).floor()];
 }
 
 double _clipFraction(Uint8List maxCh, int w, _Roi r, int level) {
@@ -316,8 +333,7 @@ _Plane _gradient(_Plane p) {
 
 /// Cari pergeseran (dx, dy) dalam +-[radius] piksel yang membuat peta tepi
 /// foto 1 paling cocok dengan foto 2. Mengembalikan korelasi terbaik.
-_Shift _bestShift(_Plane a, _Plane b, double roiFraction, int radius) {
-  final roi = _roi(a.w, a.h, roiFraction);
+_Shift _bestShift(_Plane a, _Plane b, _Roi roi, int radius) {
   final x0 = roi.x0 + radius;
   final y0 = roi.y0 + radius;
   final x1 = roi.x1 - radius;
@@ -349,10 +365,11 @@ double _ncc(
 ) {
   var n = 0;
   double sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0;
-  for (var y = y0; y < y1; y++) {
+  // Satu dari dua piksel sudah cukup, dan empat kali lebih cepat.
+  for (var y = y0; y < y1; y += 2) {
     final ra = y * a.w;
     final rb = (y + dy) * b.w + dx;
-    for (var x = x0; x < x1; x++) {
+    for (var x = x0; x < x1; x += 2) {
       final va = a.data[ra + x];
       final vb = b.data[rb + x];
       sa += va;

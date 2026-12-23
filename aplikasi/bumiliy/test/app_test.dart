@@ -6,6 +6,7 @@ import 'package:bumiliy/data/app_store.dart';
 import 'package:bumiliy/data/backend.dart';
 import 'package:bumiliy/data/format.dart';
 import 'package:bumiliy/data/ids.dart';
+import 'package:bumiliy/data/youtube_videos.dart';
 import 'package:bumiliy/data/models.dart';
 import 'package:bumiliy/main.dart';
 import 'package:bumiliy/screens/history_screens.dart';
@@ -95,6 +96,21 @@ void main() {
       'turun 1,0',
     ]);
     expect(rows.map((r) => r.age), ['24 jam', '30 jam', '45 jam', '3 hari']);
+  });
+
+  test('video YouTube mengikuti kondisi, tautannya benar', () {
+    final yellow = videosFor(bilirubin: true, cleft: false);
+    final lip = videosFor(bilirubin: false, cleft: true);
+    final both = videosFor(bilirubin: true, cleft: true);
+    expect(yellow.any((v) => v.cleft), isFalse);
+    expect(lip.every((v) => v.cleft), isTrue);
+    expect(both.length, yellow.length + lip.length);
+    expect(both.any((v) => v.advanced), isFalse);
+    expect(both[0].cleft != both[1].cleft, isTrue);
+    for (final v in youtubeVideos) {
+      expect(v.id, matches(RegExp(r'^[A-Za-z0-9_-]{11}$')));
+      expect(v.link.toString(), 'https://www.youtube.com/watch?v=${v.id}');
+    }
   });
 
   test('angka memakai koma', () {

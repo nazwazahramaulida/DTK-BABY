@@ -123,7 +123,6 @@ class _BiliCamScreenState extends State<BiliCamScreen>
   Future<void> _run() async {
     final session = _session;
     bool stale() => !mounted || session != _session;
-    CapturedPair? shot;
     Widget? next;
     setState(() {
       _phase = _Phase.working;
@@ -131,59 +130,38 @@ class _BiliCamScreenState extends State<BiliCamScreen>
     });
 
     try {
+      final model = await _model;
+      final team = await _samples.teamMode();
       final lock = await _service.lockExposureAndFocus();
       if (stale()) return;
       if (!lock.isReady) {
         _fail(
           lock.torchOn
-              ? 'Kamera HP ini tidak bisa mengunci cahaya atau fokus, jadi '
-                    'hasilnya tidak bisa dihitung.'
+              ? 'Kamera HP ini tidak bisa mengunci cahaya, jadi hasilnya '
+                    'tidak bisa dihitung.'
               : 'Senter HP ini tidak bisa menyala. Senter dibutuhkan untuk '
                     'cek bilirubin.',
         );
         return;
       }
-
-      _step('Mengambil 2 foto, tahan HP...');
-      final pair = await _service.captureTwoPhotos();
-      shot = pair;
-      if (stale()) return;
-      if (!pair.torchWorked) {
-        _fail('Senter tidak menyala saat foto kedua. Coba lagi.');
-        return;
-      }
-
-      _step('Memeriksa kualitas foto...');
-      final time = DateTime.now();
-      final ambient = await pair.ambient.readAsBytes();
-      final torch = await pair.torch.readAsBytes();
-      final report = await const QualityGate().evaluate(
-        ambient: ambient,
-        torch: torch,
-      );
-      if (stale()) return;
-
-      if (report.passed) {
-        _step('Menghitung dari warna kulit...');
-        final result = await analyzePair(ambient, torch);
-        final model = await _model;
-        final team = await _samples.teamMode();
-        if (stale()) return;
-        next = _resultFor(result, model, time, team);
-      } else {
-        next = RetakeScreen(reasons: retakeReasons(quality: report.issues));
+      // Kalau fotonya belum pas, coba lagi sendiri sebelum meminta Bunda
+      // mengulang dari awal.
+      for (var attempt = 1; attempt <= _maxAttempts; attempt++) {
+        _step(
+          attempt == 1
+              ? 'Mengambil 2 foto, tahan HP...'
+              : 'Belum pas, dicoba lagi ($attempt dari $_maxAttempts). '
+                    'Tahan HP...',
+        );
+        final screen = await _attempt(model, team, stale);
+        if (screen == null) return; // dibatalkan, atau pesan sudah tampil
+        next = screen;
+        if (screen is ResultScreen) break;
       }
     } catch (e) {
       if (!stale()) _fail(_describe(e));
     } finally {
       await _service.unlockExposureAndFocus();
-      // Foto bayi tidak disimpan.
-      for (final file in [shot?.ambient, shot?.torch]) {
-        if (file == null) continue;
-        try {
-          await File(file.path).delete();
-        } catch (_) {}
-      }
     }
 
     if (next == null || !mounted || stale()) return;
@@ -191,6 +169,54 @@ class _BiliCamScreenState extends State<BiliCamScreen>
     final screen = next;
     await Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => screen));
+  }
+
+  static const _maxAttempts = 3;
+
+  /// Sekali mengambil dua foto, memeriksa, lalu menghitung.
+  Future<Widget?> _attempt(
+    LinearBiliModel? model,
+    bool team,
+    bool Function() stale,
+  ) async {
+    final time = DateTime.now();
+    final pair = await _service.captureTwoPhotos();
+    try {
+      if (stale()) return null;
+      if (!pair.torchWorked) {
+        _fail('Senter tidak menyala saat foto kedua. Coba lagi.');
+        return null;
+      }
+      final ambient = await pair.ambient.readAsBytes();
+      final torch = await pair.torch.readAsBytes();
+      if (stale()) return null;
+      _step('Memeriksa foto...');
+      final single = !team && (model?.usesSinglePhoto ?? false);
+      final report = await const QualityGate().evaluate(
+        ambient: ambient,
+        torch: torch,
+        thresholds: single
+            ? const QualityThresholds()
+            : const QualityThresholds.pair(),
+      );
+      if (stale()) return null;
+      if (!report.passed) {
+        return RetakeScreen(
+          reasons: retakeReasons(quality: report.issues),
+          teamTools: team ? _Numbers(report) : null,
+        );
+      }
+      final result = await analyzePair(ambient, torch);
+      if (stale()) return null;
+      return _resultFor(result, model, time, team);
+    } finally {
+      // Foto bayi tidak disimpan.
+      for (final file in [pair.ambient, pair.torch]) {
+        try {
+          await File(file.path).delete();
+        } catch (_) {}
+      }
+    }
   }
 
   Widget _resultFor(
@@ -558,6 +584,23 @@ class GuideBoxes extends StatelessWidget {
         ],
       );
     },
+  );
+}
+
+/// Angka mentah untuk menyetel ambang. Hanya di mode pengumpulan data.
+class _Numbers extends StatelessWidget {
+  const _Numbers(this.report);
+  final QualityReport report;
+
+  @override
+  Widget build(BuildContext context) => SelectableText(
+    'Untuk tim: tajam ${report.blurScore.toStringAsFixed(1)}, '
+    'terang ${report.meanLumaTorch.toStringAsFixed(0)}, '
+    'senter +${report.torchDelta.toStringAsFixed(0)}, '
+    'silau ${(report.clipFraction * 100).toStringAsFixed(0)}%, '
+    'geser ${(report.shiftFraction * 100).toStringAsFixed(1)}%, '
+    'mirip ${report.correlation.toStringAsFixed(2)}',
+    style: AppText.small,
   );
 }
 

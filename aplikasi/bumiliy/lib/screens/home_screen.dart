@@ -5,10 +5,12 @@ import '../data/format.dart';
 import '../data/models.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/photo_slideshow.dart';
 import 'cleft_care_screen.dart';
 import 'education_screens.dart';
 import 'shell.dart';
 import 'visit_form.dart';
+import 'youtube_screen.dart';
 
 /// Isi Beranda mengikuti perhatian khusus yang dipilih Bunda.
 class HomeScreen extends StatelessWidget {
@@ -68,7 +70,6 @@ class HomeScreen extends StatelessWidget {
           const _CheckRow(),
         ] else
           _MainCard(
-            icon: Icons.water_drop_outlined,
             title: 'Cek Bilirubin',
             text:
                 'Foto kulit si kecil, lalu lihat perkiraan kadar bilirubinnya.',
@@ -92,6 +93,8 @@ class HomeScreen extends StatelessWidget {
         ],
         const SizedBox(height: 12),
         const _Reading(),
+        const SizedBox(height: 16),
+        const YoutubeSection(),
       ],
     );
   }
@@ -104,18 +107,17 @@ class _MainCard extends StatelessWidget {
     required this.button,
     required this.onTap,
     this.overline,
-    this.icon,
   });
+
   final String? overline;
   final String title;
   final String text;
   final String button;
-  final IconData? icon;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(22),
+    clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
       color: AppColors.pink,
       borderRadius: BorderRadius.circular(24),
@@ -129,35 +131,28 @@ class _MainCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (overline != null) Text(overline!),
-                    Text(title, style: AppText.h1.copyWith(fontSize: 24)),
-                    const SizedBox(height: 4),
-                    Text(text),
-                  ],
+          const PhotoSlideshow(height: 180),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(22, 18, 22, 22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (overline != null) Text(overline!),
+                Text(title, style: AppText.h1.copyWith(fontSize: 24)),
+                const SizedBox(height: 4),
+                Text(text),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: onTap,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: const Color(0xFFA92A5B),
+                    minimumSize: const Size.fromHeight(52),
+                  ),
+                  child: Text(button),
                 ),
-              ),
-              if (icon != null) ...[
-                const SizedBox(width: 12),
-                Icon(icon, color: Colors.white, size: 56),
               ],
-            ],
-          ),
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: onTap,
-            style: FilledButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: const Color(0xFFA92A5B),
-              minimumSize: const Size.fromHeight(52),
             ),
-            child: Text(button),
           ),
         ],
       ),
@@ -362,9 +357,7 @@ class _Reading extends StatelessWidget {
                   child: _LessonCard(
                     key: ValueKey(id),
                     id: id,
-                    icon: cleft
-                        ? Icons.favorite_border_rounded
-                        : Icons.water_drop_outlined,
+                    photo: _photos[id]!,
                   ),
                 ),
               ],
@@ -376,10 +369,21 @@ class _Reading extends StatelessWidget {
   }
 }
 
+/// Gambar dari paket edukasi: foto buatan AI (bukan pasien) dan sampul video.
+const _nurse =
+    'assets/education/illustrations/PHOTO-002_healthcare_worker_newborn.png';
+const _photos = {
+  Lessons.aboutBilirubin:
+      'assets/education/videos/VTOP-B10/VTOP-B10.poster.jpg',
+  Lessons.whyYellow: 'assets/education/videos/VTOP-B03/VTOP-B03.poster.jpg',
+  Lessons.cleftFeeding: 'assets/education/videos/VTOP-C04/VTOP-C04.poster.jpg',
+  Lessons.aboutCleft: _nurse,
+};
+
 class _LessonCard extends StatefulWidget {
-  const _LessonCard({super.key, required this.id, required this.icon});
+  const _LessonCard({super.key, required this.id, required this.photo});
   final String id;
-  final IconData icon;
+  final String photo;
 
   @override
   State<_LessonCard> createState() => _LessonCardState();
@@ -395,14 +399,23 @@ class _LessonCardState extends State<_LessonCard> {
     clipBehavior: Clip.antiAlias,
     child: InkWell(
       onTap: () => openLesson(context, widget.id),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(widget.icon, color: AppColors.pinkText, size: 26),
-            const SizedBox(height: 8),
-            FutureBuilder(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Image.asset(
+            widget.photo,
+            package: 'bumiliy_education',
+            height: 100,
+            width: double.infinity,
+            fit: BoxFit.cover,
+            // Sampul video tegak: ambil bagian di bawah judulnya.
+            alignment: const Alignment(0, 0.25),
+            cacheWidth: 640,
+            excludeFromSemantics: true,
+          ),
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: FutureBuilder(
               future: _entry,
               builder: (context, snap) => Text(
                 snap.data?.title ?? '',
@@ -413,8 +426,8 @@ class _LessonCardState extends State<_LessonCard> {
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     ),
   );

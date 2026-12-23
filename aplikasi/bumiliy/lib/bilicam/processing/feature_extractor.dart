@@ -22,6 +22,15 @@ class RegionBox {
   final double top;
   final double width;
   final double height;
+
+  /// Bagian tengah kotak (70%). Hanya ini yang dihitung, supaya kulit atau
+  /// kartu yang agak meleset dari kotak panduan tetap terbaca benar.
+  RegionBox get inner => RegionBox(
+    left + width * 0.15,
+    top + height * 0.15,
+    width * 0.7,
+    height * 0.7,
+  );
 }
 
 /// Kulit di tengah. Sama dengan kotak panduan di layar.
@@ -123,13 +132,17 @@ const featureNames = [
 // Ambang awal, BELUM dikalibrasi.
 const _maxClip = 0.20;
 const _minSignal = 0.02;
-const _maxCardChannelRatio = 1.6;
+const _maxCardChannelRatio = 1.45;
+
+/// Kartu putih harus jelas lebih terang dari kulit. Kalau tidak, isi kotak
+/// bawah kemungkinan kain atau kulit, bukan kartu.
+const _minCardToSkin = 1.15;
 
 FeatureResult extractFeatures(RgbImage ambient, RgbImage torch) {
-  final skinT = regionStats(torch, skinBox);
-  final skinA = regionStats(ambient, skinBox);
-  final cardT = regionStats(torch, cardBox);
-  final cardA = regionStats(ambient, cardBox);
+  final skinT = regionStats(torch, skinBox.inner);
+  final skinA = regionStats(ambient, skinBox.inner);
+  final cardT = regionStats(torch, cardBox.inner);
+  final cardA = regionStats(ambient, cardBox.inner);
 
   final skin = subtractAmbient(skinT.mean, skinA.mean);
   final card = subtractAmbient(cardT.mean, cardA.mean);
@@ -140,7 +153,8 @@ FeatureResult extractFeatures(RgbImage ambient, RgbImage torch) {
   } else if (card.minChannel < _minSignal) {
     issues.add(FeatureIssue.cardTooDim);
   } else if (cardT.mean.maxChannel / cardT.mean.minChannel >
-      _maxCardChannelRatio) {
+          _maxCardChannelRatio ||
+      cardT.mean.luma < skinT.mean.luma * _minCardToSkin) {
     issues.add(FeatureIssue.cardNotNeutral);
   }
   if (skinT.clipFraction > _maxClip) {

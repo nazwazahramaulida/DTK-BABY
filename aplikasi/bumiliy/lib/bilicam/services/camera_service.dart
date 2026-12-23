@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show Offset;
 
 import 'package:camera/camera.dart';
@@ -16,7 +17,9 @@ class CameraLockResult {
     required this.focusLocked,
   });
 
-  bool get isReady => torchOn && exposureLocked && focusLocked;
+  /// Fokus tidak wajib: banyak HP menolak menguncinya, dan buram sedikit
+  /// tidak mengubah rata-rata warna.
+  bool get isReady => torchOn && exposureLocked;
 }
 
 /// Dua foto berurutan (Langkah 3).
@@ -124,6 +127,14 @@ class CameraService {
       debugPrint('Setel titik ukur gagal: $e');
     }
 
+    // Sedikit lebih gelap, supaya kartu putih tidak jenuh kena senter.
+    try {
+      final lowest = await c.getMinExposureOffset();
+      await c.setExposureOffset(math.max(lowest, -0.7));
+    } catch (e) {
+      debugPrint('Atur exposure gagal: $e');
+    }
+
     // 3. Beri waktu AE/AF konvergen (plugin tidak punya callback "sudah fokus").
     await Future.delayed(settle);
 
@@ -160,6 +171,7 @@ class CameraService {
     try {
       await c.setExposureMode(ExposureMode.auto);
       await c.setFocusMode(FocusMode.auto);
+      await c.setExposureOffset(0);
     } catch (_) {}
     await setTorch(false);
   }

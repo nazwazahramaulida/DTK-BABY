@@ -15,6 +15,7 @@ import '../data/app_store.dart';
 import '../data/articles.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'youtube_screen.dart';
 
 /// Penghubung antara aplikasi dan paket edukasi: warna ikut tema aplikasi.
 class _EducationHost extends EducationHost {
@@ -130,6 +131,12 @@ class _EducationScreenState extends State<EducationScreen> {
                 onPressed: () => _pushEducation(context, const GlossaryPage()),
                 icon: const Icon(Icons.sort_by_alpha_rounded, size: 20),
                 label: const Text('Glosarium'),
+              ),
+              IconButton(
+                tooltip: 'Video YouTube',
+                onPressed: () => openYoutubeScreen(context),
+                color: AppColors.pinkText,
+                icon: const Icon(Icons.smart_display_outlined),
               ),
               const SizedBox(width: 6),
             ],
